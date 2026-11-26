@@ -875,11 +875,14 @@ function generatePageHtml(page) {
     html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script type="application/ld+json">\n${schemaJson}\n  </script>`);
   }
 
-  // 6. Inject Pre-rendered Semantic HTML Body directly into #root
-  // This ensures search engine crawlers and users receive 100% full semantic content immediately,
-  // without relying on client-side JS or thin <noscript> fallbacks.
+  // 6. Inject Pre-rendered Semantic HTML Body safely inside <noscript>
+  // This ensures search engine crawlers and non-JS clients receive 100% full semantic content and internal links,
+  // while preventing Flash of Unstyled Content (FOUC) or raw unstyled text flashes for real browser users.
   if (page.bodyHtml) {
-    html = html.replace('<div id="root"></div>', `<div id="root">${page.bodyHtml}</div>`);
+    html = html.replace(
+      '<div id="root"></div>',
+      `<div id="root"></div>\n  <noscript>\n    <div class="seo-prerender-fallback">\n${page.bodyHtml}\n    </div>\n  </noscript>`
+    );
   }
 
   return html;
